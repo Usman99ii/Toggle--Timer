@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Advanced Timer with Clock</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --accent: #5b8cff;
+      --accent2: #7be0b9;
+      --text: #0f172a;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eaf0ff, #f0fff6);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 360px;
+      position: relative;
+    }
+
+    .card.running::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      filter: blur(12px);
+      z-index: -1;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.4rem;
+    }
+
+    .clock {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--muted);
+    }
+
+    .display {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin: 15px 0 25px;
+      background: linear-gradient(180deg, #fafbff, #eef2ff);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: inset 0 0 8px rgba(91,140,255,0.1);
+      letter-spacing: 1px;
+    }
+
+    .buttons button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      margin: 5px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .buttons button:hover {
+      background: #3c6fe6;
+      transform: translateY(-2px);
+    }
+
+    .buttons .pause {
+      background: #ffb86b;
+      color: #2b1a00;
+    }
+
+    .buttons .reset {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>⏱️ Timer with Clock</h1>
+
+    <div class="clock" id="clockDisplay">--:--:--</div>
+
+    <div class="display" id="timerDisplay">00:00.000</div>
+
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button class="pause" id="pauseBtn">Pause</button>
+      <button class="reset" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="hint">Space = Start/Pause | R = Reset</div>
+  </div>
+
+  <script>
+    const timerDisplay = document.getElementById('timerDisplay');
+    const clockDisplay = document.getElementById('clockDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const card = document.getElementById('card');
+
+    let startTime = 0;
+    let elapsed = 0;
+    let running = false;
+    let interval;
+
+    function formatTime(ms) {
+      const totalSeconds = ms / 1000;
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = Math.floor(totalSeconds % 60);
+      const milliseconds = Math.floor(ms % 1000);
+      return (
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0') + "." +
+        String(milliseconds).padStart(3, '0')
+      );
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      const diff = now - startTime + elapsed;
+      timerDisplay.textContent = formatTime(diff);
+    }
+
+    function startTimer() {
+      if (running) return;
+      startTime = Date.now();
+      running = true;
+      card.classList.add('running');
+      interval = setInterval(updateTimer, 10); // update every 10ms
+    }
+
+    function pauseTimer() {
+      if (!running) return;
+      clearInterval(interval);
+      elapsed += Date.now() - startTime;
+      running = false;
+      card.classList.remove('running');
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      running = false;
+      startTime = 0;
+      elapsed = 0;
+      card.classList.remove('running');
+      timerDisplay.textContent = "00:00.000";
+    }
+
+    startBtn.onclick = startTimer;
+    pauseBtn.onclick = pauseTimer;
+    resetBtn.onclick = resetTimer;
+
+    // Standard live clock
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours().toString().padStart(2, '0');
+      let minutes = now.getMinutes().toString().padStart(2, '0');
+      let seconds = now.getSeconds().toString().padStart(2, '0');
+      clockDisplay.textContent = `${hours}:${minutes}:${seconds}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (running) pauseTimer();
+        else startTimer();
+      } else if (e.key.toLowerCase() === 'r') {
+        resetTimer();
+      }
+    });
+  </script>
+</body>
+</html>
